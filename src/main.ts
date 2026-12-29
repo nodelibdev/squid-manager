@@ -16,10 +16,8 @@ async function bootstrap() {
     res.json({ prefix });
   });
 
-  // Serve static files under the prefix
-  app.useStaticAssets(join(__dirname, '..', 'public'), {
-    prefix: prefix || '/',
-  });
+  // Static files served from "/" — nginx strips the prefix before forwarding
+  app.useStaticAssets(join(__dirname, '..', 'public'));
 
   // API routes under /<prefix>/api/...
   if (prefixNoSlash) {
