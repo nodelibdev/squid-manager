@@ -20,7 +20,7 @@ function assertType(type: string): ListType {
   return type as ListType;
 }
 
-@Controller('api')
+@Controller()
 @UseGuards(BearerAuthGuard)
 export class WhitelistController {
   constructor(private readonly svc: WhitelistService) {}

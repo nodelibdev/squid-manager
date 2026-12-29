@@ -6,20 +6,26 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  const rawPrefix = process.env.APP_PREFIX ?? '';
-  const prefix = rawPrefix.startsWith('/') ? rawPrefix : rawPrefix ? `/${rawPrefix}` : '';
-  const prefixNoSlash = prefix.replace(/^\//, '');
+  // Normalize: strip leading/trailing slashes → "squid-manager"
+  const prefixNoSlash = (process.env.APP_PREFIX ?? '').replace(/^\/|\/$/g, '');
+  // With leading slash → "/squid-manager", or "" if no prefix
+  const prefix = prefixNoSlash ? `/${prefixNoSlash}` : '';
 
-  // Serve config.json relative to prefix so frontend can fetch it
-  // without knowing the prefix in advance
+  // Serve config.json at /<prefix>/config.json (or /config.json if no prefix)
   app.use(`${prefix}/config.json`, (_req: any, res: any) => {
     res.json({ prefix });
-  });  app.useStaticAssets(join(__dirname, '..', 'public'), {
+  });
+
+  // Serve static files under the prefix
+  app.useStaticAssets(join(__dirname, '..', 'public'), {
     prefix: prefix || '/',
   });
 
+  // API routes under /<prefix>/api/...
   if (prefixNoSlash) {
-    app.setGlobalPrefix(prefixNoSlash);
+    app.setGlobalPrefix(`${prefixNoSlash}/api`);
+  } else {
+    app.setGlobalPrefix('api');
   }
 
   await app.listen(3000);
