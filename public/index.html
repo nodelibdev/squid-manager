@@ -275,7 +275,7 @@
         let BASE = '';
 
         async function initConfig() {
-            const r = await fetch('/config.json');
+            const r = await fetch('config.json');
             const cfg = await r.json();
             BASE = cfg.prefix ?? '';
         }

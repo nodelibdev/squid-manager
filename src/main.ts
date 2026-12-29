@@ -8,18 +8,19 @@ async function bootstrap() {
 
   const prefix = process.env.APP_PREFIX ?? '';
 
-  // Serve index.html với BASE_PATH được inject
-  app.use(`${prefix}/`, (req: any, res: any, next: any) => {
-    if (req.path === '/' && req.method === 'GET') {
-      return res.sendFile(join(__dirname, '..', 'public', 'index.html'));
-    }
-    next();
+  // Serve config.json relative to prefix so frontend can fetch it
+  // without knowing the prefix in advance
+  app.use(`${prefix}/config.json`, (_req: any, res: any) => {
+    res.json({ prefix });
   });
 
-  app.useStaticAssets(join(__dirname, '..', 'public'));
+  // Serve static files (index.html, assets) under the prefix
+  app.useStaticAssets(join(__dirname, '..', 'public'), {
+    prefix: prefix || '/',
+  });
 
   if (prefix) {
-    app.setGlobalPrefix(prefix, { exclude: ['config.json'] });
+    app.setGlobalPrefix(prefix);
   }
 
   await app.listen(3000);

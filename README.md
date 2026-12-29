@@ -166,19 +166,22 @@ Authorization: Bearer <token>
 ```nginx
 server {
     ...
-    location = /config.json {
-        default_type application/json;
-        return 200 '{"prefix":"squid-manager"}';
+    location = /squid-manager {
+        return 301 /squid-manager/;
     }
-    location /squid-manager/api {
+
+    location /squid-manager/api/ {
         proxy_hide_header Cache-Control;
         add_header Cache-Control "no-cache, no-store, must-revalidate" always;
-        proxy_pass http://localhost:3000$request_uri;
+        include /etc/nginx/proxy.conf;
+        proxy_pass http://127.0.0.1:3300;
     }
-    location /squid-manager {
+
+    location /squid-manager/ {
         proxy_hide_header Cache-Control;
         add_header Cache-Control "no-cache, no-store, must-revalidate" always;
-        proxy_pass http://localhost:3000/;
+        include /etc/nginx/proxy.conf;
+        proxy_pass http://127.0.0.1:3300/;
     }
     ...
 }
