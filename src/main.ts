@@ -7,7 +7,7 @@ import { APP_PREFIX, API_PREFIX } from './config';
 
 async function bootstrap() {
   // Fail fast: never start without an API token
-  if (!process.env.API_TOKEN) throw new Error('API_TOKEN is required');
+  if (!process.env.AUTH_TOKEN) throw new Error('AUTH_TOKEN is required');
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.setGlobalPrefix(API_PREFIX);
